@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const services = [
   {
@@ -82,6 +82,58 @@ const faqs = [
   },
 ];
 
+const heroSlides = [
+  {
+    image: "/logo-ferguima.jpeg",
+    alt: "Logótipo FERGUIMA sobre fundo azul-marinho.",
+    caption: ["CONTABILIDADE", "GESTÃO", "FISCALIDADE"],
+  },
+  {
+    image: "/office-ferguima-01.jpeg",
+    alt: "Escritório FERGUIMA com parede azul-marinho, logótipo dourado e postos de trabalho.",
+    caption: ["ESCRITÓRIO"],
+  },
+  {
+    image: "/office-ferguima-02.jpeg",
+    alt: "Sala de reuniões FERGUIMA com mesa ampla, cadeiras claras e parede azul-marinho com logótipo.",
+    caption: ["SALA DE REUNIÕES"],
+  },
+  {
+    image: "/office-ferguima-03.jpeg",
+    alt: "Gabinete de direção FERGUIMA com mobiliário de madeira, estantes e identidade azul-marinho e dourada.",
+    caption: ["GABINETE"],
+  },
+  {
+    image: "/office-ferguima-04.jpeg",
+    alt: "Zona de receção FERGUIMA com sofás claros, balcão de madeira e painel de marca azul-marinho.",
+    caption: ["RECEÇÃO"],
+  },
+];
+
+type Page =
+  | "home"
+  | "about"
+  | "services"
+  | "method"
+  | "team"
+  | "applications"
+  | "faq"
+  | "contact";
+
+type SlideDirection = "next" | "previous";
+
+const routes: Record<string, Page> = {
+  "/": "home",
+  "/sobre": "about",
+  "/servicos": "services",
+  "/metodo": "method",
+  "/equipa": "team",
+  "/candidaturas": "applications",
+  "/carreiras": "applications",
+  "/perguntas-frequentes": "faq",
+  "/contactos": "contact",
+};
+
 function ArrowIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
@@ -90,9 +142,67 @@ function ArrowIcon() {
   );
 }
 
+function PlayPauseIcon({ playing }: { playing: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      {playing ? (
+        <path d="M7 4v12m6-12v12" stroke="currentColor" strokeWidth="2" />
+      ) : (
+        <path d="m7 4 9 6-9 6V4Z" fill="currentColor" />
+      )}
+    </svg>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [slideTransition, setSlideTransition] = useState<{
+    from: number;
+    direction: SlideDirection;
+  } | null>(null);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const page = routes[currentPath] ?? "home";
 
+  const goToSlide = (nextSlide: number, direction: SlideDirection) => {
+    if (nextSlide === activeSlide) return;
+    setSlideTransition({ from: activeSlide, direction });
+    setActiveSlide(nextSlide);
+  };
+  const selectSlide = (nextSlide: number) => {
+    const forwardDistance = (nextSlide - activeSlide + heroSlides.length) % heroSlides.length;
+    goToSlide(
+      nextSlide,
+      forwardDistance <= heroSlides.length / 2 ? "next" : "previous",
+    );
+  };
+  const previousSlide = () => {
+    goToSlide((activeSlide - 1 + heroSlides.length) % heroSlides.length, "previous");
+  };
+  const nextSlide = () => {
+    goToSlide((activeSlide + 1) % heroSlides.length, "next");
+  };
+
+  useEffect(() => {
+    if (
+      page !== "home" ||
+      !autoPlay ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        const nextIndex = (activeSlide + 1) % heroSlides.length;
+        setSlideTransition({ from: activeSlide, direction: "next" });
+        setActiveSlide(nextIndex);
+      }
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeSlide, autoPlay, page]);
   const closeMenu = () => setMenuOpen(false);
   const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -115,7 +225,7 @@ function App() {
   return (
     <>
       <header className="site-header">
-        <a className="brand" href="#inicio" aria-label="FERGUIMA — página inicial" onClick={closeMenu}>
+        <a className="brand" href="/" aria-label="FERGUIMA — página inicial" onClick={closeMenu}>
           <img src="/logo-ferguima.jpeg" alt="FERGUIMA — Contabilidade & Gestão" />
         </a>
         <button
@@ -130,18 +240,20 @@ function App() {
           <span />
         </button>
         <nav id="main-navigation" className={menuOpen ? "main-nav is-open" : "main-nav"}>
-          <a href="#sobre" onClick={closeMenu}>Sobre</a>
-          <a href="#servicos" onClick={closeMenu}>Serviços</a>
-          <a href="#metodo" onClick={closeMenu}>Método</a>
-          <a href="#equipa" onClick={closeMenu}>Equipa</a>
-          <a className="nav-contact" href="#contactos" onClick={closeMenu}>
+          <a href="/sobre" onClick={closeMenu}>Sobre</a>
+          <a href="/servicos" onClick={closeMenu}>Serviços</a>
+          <a href="/metodo" onClick={closeMenu}>Método</a>
+          <a href="/equipa" onClick={closeMenu}>Equipa</a>
+          <a href="/candidaturas" onClick={closeMenu}>Candidaturas</a>
+          <a href="/perguntas-frequentes" onClick={closeMenu}>FAQs</a>
+          <a className="nav-contact" href="/contactos" onClick={closeMenu}>
             Vamos conversar <ArrowIcon />
           </a>
         </nav>
       </header>
 
       <main>
-        <section className="hero" id="inicio">
+        {page === "home" && <section className="hero">
           <div className="hero-copy">
             <p className="eyebrow"><span /> FERGUIMA · CONTABILIDADE &amp; GESTÃO</p>
             <h1>Mais clareza para cuidar do <em>seu negócio.</em></h1>
@@ -150,29 +262,71 @@ function App() {
               acompanhar decisões e preparar o futuro.
             </p>
             <div className="hero-actions">
-              <a className="button button-dark" href="#contactos">Fale connosco <ArrowIcon /></a>
-              <a className="text-link" href="#servicos">Conheça os serviços</a>
+              <a className="button button-dark" href="/contactos">Fale connosco <ArrowIcon /></a>
+              <a className="text-link" href="/servicos">Conheça os serviços</a>
             </div>
             <div className="hero-note">
               <span className="note-line" />
               <p>Rigor no trabalho. Proximidade na relação.</p>
             </div>
           </div>
-          <div className="hero-art" aria-label="Logótipo FERGUIMA sobre fundo azul-marinho">
-            <div className="art-index">01 <span>—</span> 05</div>
-            <img src="/logo-ferguima.jpeg" alt="" />
-            <div className="art-caption"><span>CONTABILIDADE</span><span>GESTÃO</span><span>FISCALIDADE</span></div>
-            <div className="art-seal">F<span>·</span>G</div>
+          <div className="hero-art" role="region" aria-label="Espaços FERGUIMA" aria-roledescription="carrossel">
+            {slideTransition && (
+              <img
+                className={`carousel-slide is-leaving-${slideTransition.direction}${slideTransition.from === 0 ? " is-brand-slide" : ""}`}
+                src={heroSlides[slideTransition.from].image}
+                alt=""
+                aria-hidden="true"
+              />
+            )}
+            <img
+              key={heroSlides[activeSlide].image}
+              className={`carousel-slide${activeSlide === 0 ? " is-brand-slide" : ""}${slideTransition ? ` is-entering-${slideTransition.direction}` : ""}`}
+              src={heroSlides[activeSlide].image}
+              alt={heroSlides[activeSlide].alt}
+              onAnimationEnd={slideTransition ? () => setSlideTransition(null) : undefined}
+            />
+            <div className="art-caption">
+              {heroSlides[activeSlide].caption.map((label) => <span key={label}>{label}</span>)}
+            </div>
+            <div className="art-seal" aria-hidden="true">F<span>·</span>G</div>
+            <button className="carousel-arrow carousel-previous" type="button" aria-label="Imagem anterior" onClick={previousSlide}>
+              <ArrowIcon />
+            </button>
+            <button className="carousel-arrow carousel-next" type="button" aria-label="Imagem seguinte" onClick={nextSlide}>
+              <ArrowIcon />
+            </button>
+            <button
+              className="carousel-autoplay"
+              type="button"
+              aria-label={autoPlay ? "Pausar carrossel" : "Retomar carrossel"}
+              aria-pressed={autoPlay}
+              onClick={() => setAutoPlay((playing) => !playing)}
+            >
+              <PlayPauseIcon playing={autoPlay} />
+            </button>
+            <div className="carousel-dots" role="group" aria-label="Escolher imagem">
+              {heroSlides.map((slide, index) => (
+                <button
+                  className={index === activeSlide ? "is-active" : ""}
+                  type="button"
+                  aria-label={`Ver imagem ${index + 1}: ${slide.caption.join(", ")}`}
+                  aria-pressed={index === activeSlide}
+                  key={slide.image}
+                  onClick={() => selectSlide(index)}
+                />
+              ))}
+            </div>
           </div>
           <div className="hero-bottom">
             <span>ACOMPANHAMENTO PRÓXIMO</span>
             <span>INFORMAÇÃO FIÁVEL</span>
             <span>DECISÕES CONSCIENTES</span>
-            <a href="#sobre" aria-label="Descer para conhecer a FERGUIMA">↓</a>
+            <a href="/sobre" aria-label="Conheça a FERGUIMA">↓</a>
           </div>
-        </section>
+        </section>}
 
-        <section className="intro section-wrap" id="sobre">
+        {page === "about" && <section className="intro section-wrap">
           <div className="section-kicker"><span>01</span> SOBRE A FERGUIMA</div>
           <div className="intro-content">
             <h2>Um parceiro próximo.<br /><em>Uma visão mais clara.</em></h2>
@@ -185,7 +339,7 @@ function App() {
                 Queremos compreender a realidade de cada negócio e transformar informação
                 contabilística e financeira em conhecimento útil para gerir com confiança.
               </p>
-              <a className="text-link text-link-gold" href="#equipa">Conheça a FERGUIMA <ArrowIcon /></a>
+              <a className="text-link text-link-gold" href="/equipa">Conheça a FERGUIMA <ArrowIcon /></a>
             </div>
           </div>
           <div className="values-strip">
@@ -211,9 +365,10 @@ function App() {
               </p>
             </article>
           </div>
-        </section>
+        </section>}
 
-        <section className="services-section" id="servicos">
+        {page === "services" && <>
+        <section className="services-section">
           <div className="section-wrap">
             <div className="section-heading">
               <div>
@@ -231,7 +386,7 @@ function App() {
                   <span className="card-number">{service.number}</span>
                   <h3>{service.title}</h3>
                   <p>{service.description}</p>
-                  <a href="#contactos" aria-label={`Fale connosco sobre ${service.title}`}>
+                  <a href="/contactos" aria-label={`Fale connosco sobre ${service.title}`}>
                     <ArrowIcon />
                   </a>
                 </article>
@@ -241,9 +396,9 @@ function App() {
               Os serviços complementares e respetivas condições são apresentados previamente em proposta.
             </p>
           </div>
-        </section>
+        </section></>}
 
-        <section className="method-section section-wrap" id="metodo">
+        {page === "method" && <section className="method-section section-wrap">
           <div className="section-kicker"><span>03</span> COMO TRABALHAMOS</div>
           <div className="method-heading">
             <h2>Ouvir primeiro.<br /><em>Acompanhar sempre.</em></h2>
@@ -262,9 +417,9 @@ function App() {
               </article>
             ))}
           </div>
-        </section>
+        </section>}
 
-        <section className="audience-section">
+        {page === "services" && <section className="audience-section">
           <div className="section-wrap audience-layout">
             <div>
               <div className="section-kicker section-kicker-light"><span>04</span> PARA QUEM</div>
@@ -284,9 +439,9 @@ function App() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section className="founder-section section-wrap" id="equipa">
+        {page === "team" && <section className="founder-section section-wrap">
           <div className="founder-mark" aria-hidden="true">
             <span>F</span><span>G</span>
             <div>FERGUIMA<br />CONTABILIDADE &amp; GESTÃO</div>
@@ -311,59 +466,40 @@ function App() {
               processos que contribuam para a qualidade do serviço e a confiança dos clientes.
             </p>
           </div>
-        </section>
+        </section>}
 
-        <section className="knowledge-section">
-          <div className="section-wrap knowledge-layout">
-            <div>
-              <div className="section-kicker"><span>06</span> CONHECIMENTO &amp; ATUALIDADE</div>
-              <h2>Informação útil.<br /><em>Decisões melhores.</em></h2>
-            </div>
-            <div className="knowledge-copy">
-              <p>
-                A informação fiscal, contabilística e empresarial está em constante evolução.
-                Queremos partilhar explicações práticas, lembretes de obrigações e temas de
-                gestão que ajudem a organizar melhor o seu negócio.
-              </p>
-              <div className="topic-list">
-                <span>Fiscalidade e obrigações declarativas</span>
-                <span>Contabilidade e relato financeiro</span>
-                <span>Gestão, tesouraria e resultados</span>
-                <span>Empreendedorismo e boas práticas</span>
-              </div>
-              <small>
-                A informação publicada terá carácter geral e não substitui a análise da situação
-                concreta de cada contribuinte ou empresa.
-              </small>
-            </div>
-          </div>
-        </section>
-
-        <section className="careers-section section-wrap">
+        {page === "applications" && <section className="careers-section section-wrap">
           <div className="careers-copy">
-            <div className="section-kicker"><span>07</span> TRABALHE CONNOSCO</div>
-            <h2>Vamos crescer<br /><em>com as pessoas certas.</em></h2>
+            <div className="section-kicker"><span>06</span> CANDIDATURAS ESPONTÂNEAS</div>
+            <h2>Faça parte<br /><em>da nossa equipa.</em></h2>
             <p>
-              Queremos criar uma equipa que partilhe a nossa forma de trabalhar: com rigor,
-              responsabilidade, proximidade e vontade de evoluir.
+              Valorizamos profissionais que partilhem o nosso compromisso com o rigor,
+              a responsabilidade, a proximidade e a vontade de evoluir. Envie-nos o seu
+              percurso e a área em que gostaria de contribuir, incluindo um link para o seu CV
+              ou perfil profissional.
             </p>
-            <p className="careers-status">Neste momento, não temos processos de recrutamento em aberto.</p>
-            <a className="text-link text-link-gold" href="#contactos">Manifeste o seu interesse <ArrowIcon /></a>
+            <p className="careers-status">
+              Não temos processos de recrutamento em aberto, mas aceitamos candidaturas
+              espontâneas para futuras oportunidades.
+            </p>
+            <a className="text-link text-link-gold" href="/contactos?assunto=Candidatura%20espont%C3%A2nea">
+              Preencher candidatura espontânea <ArrowIcon />
+            </a>
           </div>
           <div className="careers-aside">
             <span className="careers-star">✳</span>
-            <p>Rigor no trabalho.<br />Espírito de equipa.<br /><em>Vontade de evoluir.</em></p>
-            <span className="careers-aside-label">UMA EQUIPA EM CONSTRUÇÃO</span>
+            <p>O seu percurso.<br />A sua experiência.<br /><em>Um próximo passo.</em></p>
+            <span className="careers-aside-label">CANDIDATURAS ESPONTÂNEAS</span>
           </div>
-        </section>
+        </section>}
 
-        <section className="faq-section">
+        {page === "faq" && <section className="faq-section">
           <div className="section-wrap faq-layout">
             <div>
-              <div className="section-kicker section-kicker-light"><span>08</span> PERGUNTAS FREQUENTES</div>
+              <div className="section-kicker section-kicker-light"><span>07</span> PERGUNTAS FREQUENTES</div>
               <h2>O que precisa<br />de <em>saber.</em></h2>
               <p>Não encontra a resposta? Fale connosco e teremos todo o gosto em ajudar.</p>
-              <a className="button button-outline" href="#contactos">Entre em contacto <ArrowIcon /></a>
+              <a className="button button-outline" href="/contactos">Entre em contacto <ArrowIcon /></a>
             </div>
             <div className="faq-list">
               {faqs.map((faq) => (
@@ -374,10 +510,10 @@ function App() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
-        <section className="contact-section section-wrap" id="contactos">
-          <div className="section-kicker"><span>09</span> CONTACTOS</div>
+        {page === "contact" && <section className="contact-section section-wrap">
+          <div className="section-kicker"><span>08</span> CONTACTOS</div>
           <div className="contact-layout">
             <div>
               <h2>Vamos falar<br />do <em>seu negócio.</em></h2>
@@ -410,7 +546,11 @@ function App() {
               </label>
               <label>
                 Assunto
-                <input name="assunto" required />
+                <input
+                  name="assunto"
+                  required
+                  defaultValue={new URLSearchParams(window.location.search).get("assunto") ?? ""}
+                />
               </label>
               <label>
                 Mensagem
@@ -423,13 +563,22 @@ function App() {
               </small>
             </form>
           </div>
-        </section>
+        </section>}
       </main>
 
       <footer className="site-footer">
-        <a className="footer-brand" href="#inicio">FERGUIMA<span>CONTABILIDADE &amp; GESTÃO</span></a>
+        <a className="footer-brand" href="/">FERGUIMA<span>CONTABILIDADE &amp; GESTÃO</span></a>
         <p>Rigor no trabalho. Proximidade na relação.</p>
-        <a href="#inicio" className="back-top">VOLTAR AO INÍCIO ↑</a>
+        <a href="/" className="back-top">VOLTAR AO INÍCIO ↑</a>
+        <nav className="footer-nav" aria-label="Páginas do site">
+          <a href="/sobre">Sobre</a>
+          <a href="/servicos">Serviços</a>
+          <a href="/metodo">Método</a>
+          <a href="/equipa">Equipa</a>
+          <a href="/candidaturas">Candidaturas espontâneas</a>
+          <a href="/perguntas-frequentes">Perguntas frequentes</a>
+          <a href="/contactos">Contactos</a>
+        </nav>
         <small>© {new Date().getFullYear()} FERGUIMA. Todos os direitos reservados.</small>
       </footer>
     </>
