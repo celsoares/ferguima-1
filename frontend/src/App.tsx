@@ -40,11 +40,11 @@ const services = [
 ];
 
 const steps = [
-  ["01", "Conhecer", "Ouvimos a sua atividade, os seus objetivos e os desafios do negócio."],
-  ["02", "Diagnosticar e planear", "Definimos o acompanhamento, os procedimentos e as responsabilidades."],
-  ["03", "Acompanhar", "Mantemos os serviços contratados e os prazos sob acompanhamento."],
-  ["04", "Analisar", "Ajudamos a interpretar informação e indicadores para apoiar decisões."],
-  ["05", "Melhorar", "Ajustamos o acompanhamento à medida que o seu negócio evolui."],
+  ["01", "Conhecer", "Ouvimos a sua atividade, os seus objetivos e os desafios do negócio.", "/method-conhecer.svg"],
+  ["02", "Diagnosticar e planear", "Definimos o acompanhamento, os procedimentos e as responsabilidades.", "/method-planear.svg"],
+  ["03", "Acompanhar", "Mantemos os serviços contratados e os prazos sob acompanhamento.", "/method-acompanhar.svg"],
+  ["04", "Analisar", "Ajudamos a interpretar informação e indicadores para apoiar decisões.", "/method-analisar.svg"],
+  ["05", "Melhorar", "Ajustamos o acompanhamento à medida que o seu negócio evolui.", "/method-melhorar.svg"],
 ];
 
 const audiences = [
@@ -110,6 +110,34 @@ const heroSlides = [
   },
 ];
 
+const teamSlides = [
+  {
+    image: "/team-ferguima-01.jpeg",
+    alt: "Profissional FERGUIMA numa reunião de trabalho, com o logótipo ao fundo.",
+    objectPosition: "35% center",
+  },
+  {
+    image: "/team-ferguima-02.jpeg",
+    alt: "Retrato de uma profissional FERGUIMA junto ao logótipo da empresa.",
+    objectPosition: "center 30%",
+  },
+  {
+    image: "/team-ferguima-03.jpeg",
+    alt: "Profissional FERGUIMA a analisar documentos no escritório.",
+    objectPosition: "35% center",
+  },
+  {
+    image: "/team-ferguima-04.jpeg",
+    alt: "Profissional FERGUIMA a trabalhar à secretária.",
+    objectPosition: "center 30%",
+  },
+  {
+    image: "/team-ferguima-05.jpeg",
+    alt: "Profissional FERGUIMA no seu posto de trabalho.",
+    objectPosition: "center 30%",
+  },
+];
+
 type Page =
   | "home"
   | "about"
@@ -151,6 +179,111 @@ function PlayPauseIcon({ playing }: { playing: boolean }) {
         <path d="m7 4 9 6-9 6V4Z" fill="currentColor" />
       )}
     </svg>
+  );
+}
+
+function TeamCarousel() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [transition, setTransition] = useState<{
+    from: number;
+    direction: SlideDirection;
+  } | null>(null);
+  const [autoPlay, setAutoPlay] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  const goToSlide = (nextSlide: number, direction: SlideDirection) => {
+    if (nextSlide === activeSlide) return;
+    setTransition({ from: activeSlide, direction });
+    setActiveSlide(nextSlide);
+  };
+  const nextSlide = () => {
+    goToSlide((activeSlide + 1) % teamSlides.length, "next");
+  };
+  const previousSlide = () => {
+    goToSlide((activeSlide - 1 + teamSlides.length) % teamSlides.length, "previous");
+  };
+
+  useEffect(() => {
+    if (
+      !autoPlay ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        const nextIndex = (activeSlide + 1) % teamSlides.length;
+        setTransition({ from: activeSlide, direction: "next" });
+        setActiveSlide(nextIndex);
+      }
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeSlide, autoPlay]);
+
+  return (
+    <div className="team-carousel" role="region" aria-label="Retratos ilustrativos" aria-roledescription="carrossel">
+      {transition && (
+        <img
+          className={`carousel-slide is-leaving-${transition.direction}`}
+          src={teamSlides[transition.from].image}
+          style={{ objectPosition: teamSlides[transition.from].objectPosition }}
+          alt=""
+          aria-hidden="true"
+        />
+      )}
+      <img
+        key={teamSlides[activeSlide].image}
+        className={`carousel-slide${transition ? ` is-entering-${transition.direction}` : ""}`}
+        src={teamSlides[activeSlide].image}
+        style={{ objectPosition: teamSlides[activeSlide].objectPosition }}
+        alt={teamSlides[activeSlide].alt}
+        onAnimationEnd={transition ? () => setTransition(null) : undefined}
+      />
+      <div className="team-slide-caption">RETRATO ILUSTRATIVO</div>
+      <button
+        className="carousel-arrow carousel-previous"
+        type="button"
+        aria-label="Retrato anterior"
+        onClick={previousSlide}
+      >
+        <ArrowIcon />
+      </button>
+      <button
+        className="carousel-arrow carousel-next"
+        type="button"
+        aria-label="Retrato seguinte"
+        onClick={nextSlide}
+      >
+        <ArrowIcon />
+      </button>
+      <button
+        className="carousel-autoplay"
+        type="button"
+        aria-label={autoPlay ? "Pausar carrossel da equipa" : "Retomar carrossel da equipa"}
+        aria-pressed={autoPlay}
+        onClick={() => setAutoPlay((playing) => !playing)}
+      >
+        <PlayPauseIcon playing={autoPlay} />
+      </button>
+      <div className="carousel-dots" role="group" aria-label="Escolher retrato">
+        {teamSlides.map((slide, index) => (
+          <button
+            className={index === activeSlide ? "is-active" : ""}
+            type="button"
+            aria-label={`Ver retrato ilustrativo ${index + 1}`}
+            aria-pressed={index === activeSlide}
+            key={slide.image}
+            onClick={() => {
+              const forwardDistance = (index - activeSlide + teamSlides.length) % teamSlides.length;
+              goToSlide(index, forwardDistance <= teamSlides.length / 2 ? "next" : "previous");
+            }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -408,11 +541,14 @@ function App() {
             </p>
           </div>
           <div className="steps-list">
-            {steps.map(([number, title, description]) => (
+            {steps.map(([number, title, description, image]) => (
               <article className="step" key={number}>
                 <span className="step-number">{number}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
+                <img className="step-image" src={image} alt="" loading="lazy" decoding="async" />
+                <div className="step-copy">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
                 <span className="step-arrow">↗</span>
               </article>
             ))}
@@ -442,9 +578,11 @@ function App() {
         </section>}
 
         {page === "team" && <section className="founder-section section-wrap">
-          <div className="founder-mark" aria-hidden="true">
-            <span>F</span><span>G</span>
-            <div>FERGUIMA<br />CONTABILIDADE &amp; GESTÃO</div>
+          <div className="team-visual">
+            <TeamCarousel />
+            <p className="team-disclaimer">
+              Imagens geradas por IA para fins ilustrativos.
+            </p>
           </div>
           <div className="founder-copy">
             <div className="section-kicker"><span>05</span> A EQUIPA FERGUIMA</div>
