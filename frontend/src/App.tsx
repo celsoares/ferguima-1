@@ -370,6 +370,15 @@ function App() {
   const handleContactSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    const attachment = formData.get("anexo");
+    if (attachment instanceof File && attachment.size > 0) {
+      const hasPdfExtension = attachment.name.toLowerCase().endsWith(".pdf");
+      const hasPdfMimeType = attachment.type === "application/pdf" || attachment.type === "";
+      if (!hasPdfExtension || !hasPdfMimeType) {
+        window.alert("Selecione um ficheiro PDF.");
+        return;
+      }
+    }
     const fields = [
       ["Nome", formData.get("nome")],
       ["Email", formData.get("email")],
@@ -378,11 +387,14 @@ function App() {
       ["Assunto", formData.get("assunto")],
       ["Mensagem", formData.get("mensagem")],
     ];
+    if (attachment instanceof File && attachment.size > 0) {
+      fields.push(["Ficheiro selecionado (anexar manualmente)", attachment.name]);
+    }
     const body = fields
       .filter(([, value]) => value)
       .map(([label, value]) => `${label}: ${value}`)
       .join("\n\n");
-    window.location.href = `mailto:?subject=${encodeURIComponent(String(formData.get("assunto") || "Contacto FERGUIMA"))}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:geral@ferguima.com?subject=${encodeURIComponent(String(formData.get("assunto") || "Contacto FERGUIMA"))}&body=${encodeURIComponent(body)}`;
   };
 
   return (
@@ -728,9 +740,34 @@ function App() {
                 Estamos disponíveis para conhecer a sua atividade, ouvir as suas necessidades
                 e perceber como a FERGUIMA poderá contribuir.
               </p>
-              <p className="contact-note">
-                Os dados de morada, telefone, email e horário serão divulgados assim que estiverem confirmados.
-              </p>
+              <div className="contact-details">
+                <div className="contact-detail">
+                  <span>Email</span>
+                  <a href="mailto:geral@ferguima.com">geral@ferguima.com</a>
+                </div>
+                <div className="contact-detail">
+                  <span>WhatsApp</span>
+                  <a href="https://wa.me/351912345678" target="_blank" rel="noreferrer">
+                    +351 912 345 678
+                  </a>
+                </div>
+                <div className="contact-detail">
+                  <span>Escritório</span>
+                  <p>Fábrica ASA<br />Estrada Nacional, R. de Covas 105<br />4835-164 Guimarães</p>
+                  <a
+                    className="contact-map-link"
+                    href="https://www.google.com/maps?q=41.4196882,-8.3027615"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Ver localização no Google Maps <ArrowIcon />
+                  </a>
+                </div>
+                <div className="contact-detail">
+                  <span>Horário de funcionamento</span>
+                  <p>Segunda a sexta-feira<br />09:00–18:00</p>
+                </div>
+              </div>
             </div>
             <form className="contact-form" onSubmit={handleContactSubmit}>
               <label>
@@ -739,11 +776,13 @@ function App() {
               </label>
               <div className="form-row">
                 <label>
-                  Email
+                  <span className="contact-label-heading">Email</span>
                   <input autoComplete="email" name="email" type="email" required />
                 </label>
                 <label>
-                  Telefone <span>(opcional)</span>
+                  <span className="contact-label-heading">
+                    Telefone <span>(opcional)</span>
+                  </span>
                   <input autoComplete="tel" name="telefone" type="tel" />
                 </label>
               </div>
@@ -763,12 +802,29 @@ function App() {
                 Mensagem
                 <textarea name="mensagem" rows={4} required />
               </label>
+              <label className="contact-file-field">
+                Anexo <span>(opcional, apenas PDF)</span>
+                <input name="anexo" type="file" accept=".pdf,application/pdf" />
+              </label>
+              <small className="contact-upload-note">
+                O site ainda não envia nem guarda anexos. Se selecionar um PDF, anexe-o manualmente
+                à mensagem de email que será preparada.
+              </small>
               <button className="button button-dark" type="submit">Preparar mensagem <ArrowIcon /></button>
               <small>
-                O formulário prepara um email no seu dispositivo; não guarda nem envia os seus
-                dados. Antes da publicação, será necessário configurar o endereço de email da FERGUIMA.
+                O formulário prepara uma mensagem para geral@ferguima.com na aplicação de email
+                do seu dispositivo. O site não guarda os seus dados.
               </small>
             </form>
+          </div>
+          <div className="contact-map">
+            <iframe
+              title="Localização da FERGUIMA na Fábrica ASA, Guimarães"
+              src="https://maps.google.com/maps?output=embed&q=41.4196882,-8.3027615&z=17"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
           </div>
         </section>}
       </main>
