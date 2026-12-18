@@ -80,6 +80,36 @@ const faqs = [
     answer:
       "Os meios de envio e os procedimentos de comunicação serão definidos no início do acompanhamento. Está também prevista uma área reservada digital, após a sua implementação.",
   },
+  {
+    question: "Que serviços podem integrar o acompanhamento?",
+    answer:
+      "Consoante a atividade e as necessidades, o acompanhamento pode incluir contabilidade, fiscalidade, apoio à gestão, processamento salarial e serviços administrativos complementares. O âmbito é apresentado na proposta.",
+  },
+  {
+    question: "A FERGUIMA faz processamento de salários?",
+    answer:
+      "Sim. A FERGUIMA disponibiliza processamento salarial e apoio nas tarefas administrativas relacionadas com os trabalhadores. Os serviços incluídos são definidos de acordo com as necessidades de cada empresa.",
+  },
+  {
+    question: "Posso pedir apenas um serviço específico?",
+    answer:
+      "Pode indicar a necessidade concreta no primeiro contacto. A FERGUIMA avaliará o enquadramento e apresentará os serviços e procedimentos adequados numa proposta.",
+  },
+  {
+    question: "Como funciona o início do acompanhamento?",
+    answer:
+      "Começamos por conhecer a atividade e os objetivos do negócio. Antes do início, são definidos o âmbito dos serviços, os procedimentos, as responsabilidades e os meios de comunicação.",
+  },
+  {
+    question: "Que informação devo partilhar para pedir uma proposta?",
+    answer:
+      "Pode começar por indicar a atividade, a dimensão do negócio e o tipo de apoio que procura. Se forem necessários documentos adicionais, os meios e procedimentos para os enviar serão combinados consigo.",
+  },
+  {
+    question: "Já tenho contabilista. Posso falar com a FERGUIMA?",
+    answer:
+      "Sim. Pode conversar connosco para explicar a sua situação e perceber se o acompanhamento se adequa às suas necessidades. Se decidir avançar, os passos e o momento de transição serão acordados antes do início.",
+  },
 ];
 
 const heroSlides = [
@@ -607,27 +637,66 @@ function App() {
         </section>}
 
         {page === "applications" && <section className="careers-section section-wrap">
-          <div className="careers-copy">
-            <div className="section-kicker"><span>06</span> CANDIDATURAS ESPONTÂNEAS</div>
-            <h2>Faça parte<br /><em>da nossa equipa.</em></h2>
+          <div className="section-kicker"><span>06</span> CARREIRAS E OPORTUNIDADES</div>
+          <div className="careers-heading">
+            <h2>O próximo passo<br />pode ser <em>na FERGUIMA.</em></h2>
             <p>
-              Valorizamos profissionais que partilhem o nosso compromisso com o rigor,
-              a responsabilidade, a proximidade e a vontade de evoluir. Envie-nos o seu
-              percurso e a área em que gostaria de contribuir, incluindo um link para o seu CV
-              ou perfil profissional.
+              Consulte a oportunidade em aberto ou envie uma candidatura espontânea
+              para futuras vagas.
             </p>
-            <p className="careers-status">
-              Não temos processos de recrutamento em aberto, mas aceitamos candidaturas
-              espontâneas para futuras oportunidades.
-            </p>
-            <a className="text-link text-link-gold" href="/contactos?assunto=Candidatura%20espont%C3%A2nea">
-              Preencher candidatura espontânea <ArrowIcon />
-            </a>
           </div>
-          <div className="careers-aside">
-            <span className="careers-star">✳</span>
-            <p>O seu percurso.<br />A sua experiência.<br /><em>Um próximo passo.</em></p>
-            <span className="careers-aside-label">CANDIDATURAS ESPONTÂNEAS</span>
+          <div className="careers-grid">
+            <article className="job-opening">
+              <div className="job-heading">
+                <div>
+                  <p className="job-kicker">OFERTA DE TRABALHO</p>
+                  <h3>Assistente Administrativo/a</h3>
+                </div>
+                <span className="job-status">RECRUTAMENTO ABERTO</span>
+              </div>
+              <p className="job-intro">
+                Procuramos uma pessoa organizada e responsável para apoiar o funcionamento
+                diário do escritório e a equipa FERGUIMA.
+              </p>
+              <div className="job-details">
+                <div>
+                  <h4>Principais funções</h4>
+                  <ul>
+                    <li>Organizar documentação, arquivo e correspondência.</li>
+                    <li>Apoiar tarefas administrativas e o atendimento a clientes.</li>
+                    <li>Dar suporte à equipa na gestão diária de processos.</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Perfil valorizado</h4>
+                  <ul>
+                    <li>Organização, responsabilidade e atenção ao detalhe.</li>
+                    <li>Boa comunicação e facilidade no uso de ferramentas digitais.</li>
+                    <li>Discrição no tratamento de informação e gosto pelo trabalho em equipa.</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="job-footer">
+                <p>Envie o seu CV ou perfil profissional através do formulário de contacto.</p>
+                <a className="button button-dark job-apply" href="/contactos?assunto=Candidatura%20a%20Administrativo%2Fa">
+                  Candidatar-me <ArrowIcon />
+                </a>
+              </div>
+            </article>
+            <aside className="spontaneous-card">
+              <span className="spontaneous-label">OUTRAS OPORTUNIDADES</span>
+              <div>
+                <span className="careers-star" aria-hidden="true">✳</span>
+                <h3>Candidatura espontânea</h3>
+                <p>
+                  Não encontrou a oportunidade certa? Partilhe o seu percurso e a área
+                  em que gostaria de trabalhar connosco.
+                </p>
+              </div>
+              <a className="button button-outline" href="/contactos?assunto=Candidatura%20espont%C3%A2nea">
+                Enviar candidatura <ArrowIcon />
+              </a>
+            </aside>
           </div>
         </section>}
 
