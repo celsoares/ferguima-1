@@ -741,19 +741,20 @@ function App() {
                 e perceber como a FERGUIMA poderá contribuir.
               </p>
               <div className="contact-details">
-                <div className="contact-detail">
-                  <span>Email</span>
-                  <a href="mailto:geral@ferguima.com">geral@ferguima.com</a>
-                </div>
-                <div className="contact-detail">
-                  <span>WhatsApp</span>
-                  <a href="https://wa.me/351912345678" target="_blank" rel="noreferrer">
-                    +351 912 345 678
-                  </a>
-                </div>
-                <div className="contact-detail">
-                  <span>Escritório</span>
-                  <p>Fábrica ASA<br />Estrada Nacional, R. de Covas 105<br />4835-164 Guimarães</p>
+                <a className="contact-detail" href="mailto:geral@ferguima.com">
+                  <span className="contact-detail-label">Email</span>
+                  <strong>geral@ferguima.com</strong>
+                  <span className="contact-detail-arrow"><ArrowIcon /></span>
+                </a>
+                <a className="contact-detail" href="https://wa.me/351912345678" target="_blank" rel="noreferrer">
+                  <span className="contact-detail-label">WhatsApp</span>
+                  <strong>+351 912 345 678</strong>
+                  <span className="contact-detail-arrow"><ArrowIcon /></span>
+                </a>
+                <div className="contact-detail contact-detail-location">
+                  <span className="contact-detail-label">Escritório</span>
+                  <strong>Fábrica ASA</strong>
+                  <p>Estrada Nacional, R. de Covas 105<br />4835-164 Guimarães</p>
                   <a
                     className="contact-map-link"
                     href="https://www.google.com/maps?q=41.4196882,-8.3027615"
@@ -763,9 +764,12 @@ function App() {
                     Ver localização no Google Maps <ArrowIcon />
                   </a>
                 </div>
-                <div className="contact-detail">
-                  <span>Horário de funcionamento</span>
-                  <p>Segunda a sexta-feira<br />09:00–18:00</p>
+                <div className="contact-detail contact-detail-hours">
+                  <div>
+                    <span className="contact-detail-label">Horário de funcionamento</span>
+                    <strong>Segunda a sexta-feira</strong>
+                  </div>
+                  <p>09:00–18:00</p>
                 </div>
               </div>
             </div>
